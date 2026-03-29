@@ -1,0 +1,44 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: youtube-course-app
+    user: "1000:1000"
+    working_dir: /var/www
+    volumes:
+      - .:/var/www
+    networks:
+      - youtube-course-network
+
+  db:
+    image: mysql:8.4
+    container_name: youtube-course-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "3306:3306"
+    networks:
+      - youtube-course-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: youtube-course-nginx
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/var/www
+      - ./docker/nginx:/etc/nginx/conf.d/
+    depends_on:
+      - app
+    networks:
+      - youtube-course-network
+
+networks:
+  youtube-course-network:
+    driver: bridge
